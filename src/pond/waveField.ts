@@ -1,0 +1,100 @@
+/**
+ * Real-time 2D shallow-water wave heightfield solver.
+ * Simulates smooth damped wave propagation for cursor wakes, splashes, and duck wakes,
+ * packing height and gradients into an RGBA byte texture for WebGL refraction.
+ */
+export class WaterWaveField {
+  readonly cols: number;
+  readonly rows: number;
+  private prev: Float32Array;
+  private curr: Float32Array;
+  private next: Float32Array;
+  readonly textureData: Uint8Array;
+
+  constructor(cols = 192, rows = 108) {
+    this.cols = cols;
+    this.rows = rows;
+    const len = cols * rows;
+    this.prev = new Float32Array(len);
+    this.curr = new Float32Array(len);
+    this.next = new Float32Array(len);
+    this.textureData = new Uint8Array(len * 4);
+  }
+
+  /**
+   * Injects a smooth Gaussian wave impulse at normalized coordinates [0..1].
+   */
+  dropImpulse(nx: number, ny: number, radiusCells: number, strength: number): void {
+    const cx = nx * (this.cols - 1);
+    const cy = ny * (this.rows - 1);
+    const r = Math.ceil(radiusCells * 2);
+
+    const x0 = Math.max(1, Math.floor(cx - r));
+    const x1 = Math.min(this.cols - 2, Math.ceil(cx + r));
+    const y0 = Math.max(1, Math.floor(cy - r));
+    const y1 = Math.min(this.rows - 2, Math.ceil(cy + r));
+    const invR2 = 1 / Math.max(0.5, radiusCells * radiusCells);
+
+    for (let y = y0; y <= y1; y++) {
+      const dy = y - cy;
+      for (let x = x0; x <= x1; x++) {
+        const dx = x - cx;
+        const d2 = dx * dx + dy * dy;
+        const w = Math.exp(-d2 * invR2);
+        const idx = y * this.cols + x;
+        this.curr[idx] = Math.max(-1.2, Math.min(1.2, this.curr[idx] + strength * w));
+      }
+    }
+  }
+
+  step(): void {
+    const cols = this.cols;
+    const rows = this.rows;
+    const prev = this.prev;
+    const curr = this.curr;
+    const next = this.next;
+    const damping = 0.978;
+
+    for (let y = 1; y < rows - 1; y++) {
+      const rowOff = y * cols;
+      for (let x = 1; x < cols - 1; x++) {
+        const idx = rowOff + x;
+        const avg =
+          (curr[idx - 1] + curr[idx + 1] + curr[idx - cols] + curr[idx + cols]) *
+          0.5;
+        let val = (avg - prev[idx]) * damping;
+        if (val > 1.2) val = 1.2;
+        else if (val < -1.2) val = -1.2;
+        next[idx] = val;
+      }
+    }
+
+    // Swap buffers
+    this.prev = curr;
+    this.curr = next;
+    this.next = prev;
+
+    // Pack height & finite-difference surface slopes into RGBA texture
+    const out = this.textureData;
+    const active = this.curr;
+    for (let y = 0; y < rows; y++) {
+      const ym = Math.max(0, y - 1);
+      const yp = Math.min(rows - 1, y + 1);
+      for (let x = 0; x < cols; x++) {
+        const xm = Math.max(0, x - 1);
+        const xp = Math.min(cols - 1, x + 1);
+        const idx = y * cols + x;
+
+        const h = active[idx];
+        const dhdx = (active[y * cols + xp] - active[y * cols + xm]) * 0.5;
+        const dhdy = (active[yp * cols + x] - active[ym * cols + x]) * 0.5;
+
+        const o = idx * 4;
+        out[o] = Math.max(0, Math.min(255, Math.round(127.5 + h * 110)));
+        out[o + 1] = Math.max(0, Math.min(255, Math.round(127.5 + dhdx * 220)));
+        out[o + 2] = Math.max(0, Math.min(255, Math.round(127.5 + dhdy * 220)));
+        out[o + 3] = 255;
+      }
+    }
+  }
+}

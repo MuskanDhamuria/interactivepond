@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/pondcanvas.tsx","./src/components/textportfolio.tsx","./src/config/portfolio.ts","./src/pond/audio.ts","./src/pond/ducksprite.ts","./src/pond/ducks.ts","./src/pond/flora.ts","./src/pond/koi.ts","./src/pond/types.ts","./src/pond/watershader.ts","./src/pond/wavefield.ts"],"version":"5.9.3"}
