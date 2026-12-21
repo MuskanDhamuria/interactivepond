@@ -87,11 +87,18 @@ export class WaterWaveField {
         // A broad crest flowing into a shallow trough creates directional refraction.
         // The soft center ridge gives the swipe a visible glass-lens spine.
         const longitudinalFlow =
-          Math.tanh(along / Math.max(1, lengthCells * 0.24)) * 0.66;
-        const ribbonRidges =
-          Math.sin((across / Math.max(1, widthCells)) * Math.PI * 2.4 + along * 0.055) *
-          0.46;
-        const glassProfile = longitudinalFlow + ribbonRidges;
+          Math.tanh(along / Math.max(1, lengthCells * 0.3)) * 0.28;
+        const foldWidth = Math.max(1, widthCells * 0.34);
+        const fold = (offset: number) => {
+          const d = across - offset;
+          return Math.exp(-(d * d) / (foldWidth * foldWidth));
+        };
+        // Three broad overlapping folds produce a silky ribbon without harsh striping.
+        const ribbonFolds =
+          fold(-widthCells * 0.58) * 0.48 -
+          fold(0) * 0.58 +
+          fold(widthCells * 0.58) * 0.46;
+        const glassProfile = longitudinalFlow + ribbonFolds;
         const idx = y * this.cols + x;
         const value = strength * envelope * glassProfile;
         this.curr[idx] = Math.max(-1.2, Math.min(1.2, this.curr[idx] + value));

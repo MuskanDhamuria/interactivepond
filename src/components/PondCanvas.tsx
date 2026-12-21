@@ -175,7 +175,7 @@ export function PondCanvas({
 
       if (dist > 2 && now - lastMoveWaveTime > 22) {
         lastMoveWaveTime = now;
-        const strength = Math.min(0.4, 0.11 + dist * 0.006);
+        const strength = Math.min(0.34, 0.09 + dist * 0.005);
         // Scale the ribbon to the actual gesture instead of spanning the pond.
         const swipeLength = Math.min(22, 7 + dist * 0.38);
         waveField.swipeImpulse(
@@ -184,7 +184,7 @@ export function PondCanvas({
           dx / width,
           dy / height,
           swipeLength,
-          7.2,
+          8.4,
           strength
         );
       }

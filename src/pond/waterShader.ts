@@ -129,21 +129,21 @@ const FRAGMENT_SHADER_SOURCE = `
     vec3 L = normalize(vec3(-0.48, -0.52, 0.70));
     vec3 V = vec3(0.0, 0.0, 1.0);
     vec3 H = normalize(L + V);
-    float spec = pow(max(dot(N, H), 0.0), 44.0) * waterMask;
+    float spec = pow(max(dot(N, H), 0.0), 30.0) * waterMask;
     // Broad glass-like reflection across moving wave slopes
     float slopeMagnitude = length(waveSlope);
     float rippleActivity = smoothstep(0.018, 0.28, slopeMagnitude) * waterMask;
     vec3 specCol = mix(vec3(0.95, 0.99, 1.0), vec3(0.68, 0.85, 1.0), u_night);
     sceneCol += specCol * spec * (0.32 + rippleActivity * 0.82);
-    float glassSheen = pow(max(0.0, dot(normalize(totalSlope + vec2(0.0001)), normalize(vec2(-0.72, -0.34)))), 3.0);
-    sceneCol += specCol * rippleActivity * glassSheen * 0.34;
+    float glassSheen = pow(max(0.0, dot(normalize(totalSlope + vec2(0.0001)), normalize(vec2(-0.72, -0.34)))), 2.0);
+    sceneCol += specCol * rippleActivity * glassSheen * 0.27;
 
     // Paired highlight/shadow edges give the moving distortion thickness and clarity.
-    float glassEdge = smoothstep(0.045, 0.22, slopeMagnitude) * (1.0 - smoothstep(0.28, 0.62, slopeMagnitude));
+    float glassEdge = smoothstep(0.025, 0.16, slopeMagnitude) * (1.0 - smoothstep(0.34, 0.72, slopeMagnitude));
     float litEdge = max(0.0, dot(normalize(waveSlope + vec2(0.0001)), normalize(vec2(-0.78, -0.42))));
     float shadowEdge = max(0.0, dot(normalize(waveSlope + vec2(0.0001)), normalize(vec2(0.78, 0.42))));
-    sceneCol += specCol * glassEdge * litEdge * waterMask * 0.44;
-    sceneCol *= 1.0 - glassEdge * shadowEdge * waterMask * 0.1;
+    sceneCol += specCol * glassEdge * litEdge * waterMask * 0.32;
+    sceneCol *= 1.0 - glassEdge * shadowEdge * waterMask * 0.045;
     // A restrained blue-white tint suggests a polished translucent surface.
     sceneCol = mix(sceneCol, sceneCol * vec3(0.92, 1.025, 1.07), rippleActivity * 0.15);
 
