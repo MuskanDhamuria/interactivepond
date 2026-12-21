@@ -83,7 +83,7 @@ export function PondCanvas({
     bgImg.onload = () => {
       shader?.setBackdropImage(bgImg);
     };
-    bgImg.src = '/assets/pond-backdrop-v2.png';
+    bgImg.src = '/assets/pond-backdrop-v3.png';
 
     const pellets: FoodPellet[] = [];
     const sparkles: SparkleParticle[] = [];
