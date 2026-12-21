@@ -91,8 +91,9 @@ const FRAGMENT_SHADER_SOURCE = `
     float basinMask = smoothstep(0.62, 0.34, cornerDist);
     float waterMask = clamp(max(colorWaterMask, basinMask * 0.65) * smoothstep(0.68, 0.44, cornerDist * 0.92), 0.0, 1.0);
 
-    vec2 totalSlope = (waveSlope * 1.35 + breezeSlope) * waterMask;
-    vec2 refractOffset = totalSlope * 0.026;
+    vec2 totalSlope = (waveSlope * 1.55 + breezeSlope) * waterMask;
+    // Stronger refraction makes active swipes read like curved glass laid over the pond.
+    vec2 refractOffset = totalSlope * 0.036;
 
     // Refract both pond bed and submerged koi fish
     vec2 refractedBgUv = clamp(bgUv + refractOffset, 0.001, 0.999);
@@ -129,11 +130,22 @@ const FRAGMENT_SHADER_SOURCE = `
     vec3 V = vec3(0.0, 0.0, 1.0);
     vec3 H = normalize(L + V);
     float spec = pow(max(dot(N, H), 0.0), 44.0) * waterMask;
-    // Crisp ring highlight specifically from dynamic ripples
-    float rippleActivity = clamp(length(waveSlope) * 3.8, 0.0, 1.0) * waterMask;
+    // Broad glass-like reflection across moving wave slopes
+    float slopeMagnitude = length(waveSlope);
+    float rippleActivity = smoothstep(0.018, 0.28, slopeMagnitude) * waterMask;
     vec3 specCol = mix(vec3(0.95, 0.99, 1.0), vec3(0.68, 0.85, 1.0), u_night);
-    sceneCol += specCol * spec * (0.35 + rippleActivity * 0.95);
-    sceneCol += specCol * rippleActivity * max(0.0, dot(N.xy, vec2(-0.6, -0.6))) * 0.28;
+    sceneCol += specCol * spec * (0.32 + rippleActivity * 0.82);
+    float glassSheen = pow(max(0.0, dot(normalize(totalSlope + vec2(0.0001)), normalize(vec2(-0.72, -0.34)))), 3.0);
+    sceneCol += specCol * rippleActivity * glassSheen * 0.34;
+
+    // Paired highlight/shadow edges give the moving distortion thickness and clarity.
+    float glassEdge = smoothstep(0.045, 0.22, slopeMagnitude) * (1.0 - smoothstep(0.28, 0.62, slopeMagnitude));
+    float litEdge = max(0.0, dot(normalize(waveSlope + vec2(0.0001)), normalize(vec2(-0.78, -0.42))));
+    float shadowEdge = max(0.0, dot(normalize(waveSlope + vec2(0.0001)), normalize(vec2(0.78, 0.42))));
+    sceneCol += specCol * glassEdge * litEdge * waterMask * 0.44;
+    sceneCol *= 1.0 - glassEdge * shadowEdge * waterMask * 0.1;
+    // A restrained blue-white tint suggests a polished translucent surface.
+    sceneCol = mix(sceneCol, sceneCol * vec3(0.92, 1.025, 1.07), rippleActivity * 0.15);
 
     // Smooth Day -> Moonlit Night color grading
     if (u_night > 0.005) {

@@ -173,10 +173,20 @@ export function PondCanvas({
       pointer.lastY = e.clientY;
       pointer.active = true;
 
-      if (dist > 4 && now - lastMoveWaveTime > 32) {
+      if (dist > 2 && now - lastMoveWaveTime > 22) {
         lastMoveWaveTime = now;
-        const strength = Math.min(0.42, 0.12 + dist * 0.008);
-        waveField.dropImpulse(e.clientX / width, e.clientY / height, 2.2, strength);
+        const strength = Math.min(0.4, 0.11 + dist * 0.006);
+        // Scale the ribbon to the actual gesture instead of spanning the pond.
+        const swipeLength = Math.min(22, 7 + dist * 0.38);
+        waveField.swipeImpulse(
+          e.clientX / width,
+          e.clientY / height,
+          dx / width,
+          dy / height,
+          swipeLength,
+          7.2,
+          strength
+        );
       }
     };
 
@@ -232,7 +242,6 @@ export function PondCanvas({
     window.addEventListener('pointermove', handlePointerMove);
     window.addEventListener('pointerdown', handlePointerDown);
 
-    let lastAutoRipple = 0;
     let rafId = 0;
 
     const renderFrame = (now: number) => {
@@ -243,16 +252,6 @@ export function PondCanvas({
       const targetNight = isNightRef.current ? 1 : 0;
       nightAmount += (targetNight - nightAmount) * Math.min(1, dt * 3.5);
       pointer.speed *= Math.max(0, 1 - dt * 5);
-
-      if (timeSec - lastAutoRipple > 2.4) {
-        lastAutoRipple = timeSec;
-        waveField.dropImpulse(
-          0.22 + Math.random() * 0.56,
-          0.22 + Math.random() * 0.56,
-          2.6,
-          0.22
-        );
-      }
 
       // 1. Update koi & render them into offscreen underwater texture
       if (koiCtx) {

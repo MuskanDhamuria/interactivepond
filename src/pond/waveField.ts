@@ -47,13 +47,67 @@ export class WaterWaveField {
     }
   }
 
+  /**
+   * Injects an elongated, direction-aware disturbance for smooth pointer swipes.
+   * The soft leading/trailing height difference bends the backdrop like a sheet
+   * of glass instead of producing a tight circular ring.
+   */
+  swipeImpulse(
+    nx: number,
+    ny: number,
+    dirX: number,
+    dirY: number,
+    lengthCells: number,
+    widthCells: number,
+    strength: number
+  ): void {
+    const cx = nx * (this.cols - 1);
+    const cy = ny * (this.rows - 1);
+    const aspect = this.cols / this.rows;
+    const mag = Math.hypot(dirX * aspect, dirY) || 1;
+    const tx = (dirX * aspect) / mag;
+    const ty = dirY / mag;
+    const extent = Math.ceil(lengthCells * 1.7);
+    const x0 = Math.max(1, Math.floor(cx - extent));
+    const x1 = Math.min(this.cols - 2, Math.ceil(cx + extent));
+    const y0 = Math.max(1, Math.floor(cy - extent));
+    const y1 = Math.min(this.rows - 2, Math.ceil(cy + extent));
+    const invLength2 = 1 / Math.max(1, lengthCells * lengthCells);
+    const invWidth2 = 1 / Math.max(0.5, widthCells * widthCells);
+
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const ox = x - cx;
+        const oy = y - cy;
+        const along = ox * tx + oy * ty;
+        const across = -ox * ty + oy * tx;
+        const envelope = Math.exp(
+          -(along * along * invLength2 * 0.72 + across * across * invWidth2)
+        );
+        // A broad crest flowing into a shallow trough creates directional refraction.
+        // The soft center ridge gives the swipe a visible glass-lens spine.
+        const longitudinalFlow =
+          Math.tanh(along / Math.max(1, lengthCells * 0.24)) * 0.66;
+        const ribbonRidges =
+          Math.sin((across / Math.max(1, widthCells)) * Math.PI * 2.4 + along * 0.055) *
+          0.46;
+        const glassProfile = longitudinalFlow + ribbonRidges;
+        const idx = y * this.cols + x;
+        const value = strength * envelope * glassProfile;
+        this.curr[idx] = Math.max(-1.2, Math.min(1.2, this.curr[idx] + value));
+        // Share some displacement with the previous frame to suppress ring-like rebound.
+        this.prev[idx] = Math.max(-1.2, Math.min(1.2, this.prev[idx] + value * 0.62));
+      }
+    }
+  }
+
   step(): void {
     const cols = this.cols;
     const rows = this.rows;
     const prev = this.prev;
     const curr = this.curr;
     const next = this.next;
-    const damping = 0.978;
+    const damping = 0.981;
 
     for (let y = 1; y < rows - 1; y++) {
       const rowOff = y * cols;
