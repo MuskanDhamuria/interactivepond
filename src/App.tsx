@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Moon, Sun } from 'lucide-react';
+import { ArrowRight, Moon, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { PondCanvas } from './components/PondCanvas';
 import { TextPortfolio } from './components/TextPortfolio';
@@ -15,11 +15,30 @@ const NIGHT_FIREFLIES = [
 
 export function App() {
   const [isNight, setIsNight] = useState(true);
-  const [textMode, setTextMode] = useState(false);
+  const [path, setPath] = useState(() => window.location.pathname);
 
   useEffect(() => {
-    document.title = portfolioConfig.pageTitle;
-  }, []);
+    document.title = path === '/portfolio' ? 'Mira -- 3D Artist' : portfolioConfig.pageTitle;
+    const handlePopState = () => setPath(window.location.pathname);
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [path]);
+
+  const navigate = (nextPath: string) => {
+    window.history.pushState({}, '', nextPath);
+    setPath(nextPath);
+    window.scrollTo(0, 0);
+  };
+
+  if (path === '/portfolio') {
+    return (
+      <TextPortfolio
+        isNight={isNight}
+        standalone
+        onBack={() => navigate('/')}
+      />
+    );
+  }
 
   return (
     <main className="relative h-screen w-screen overflow-hidden select-none">
@@ -107,11 +126,9 @@ export function App() {
         </button>
       </div>
 
-      {/* Center Hero Typography (hidden smoothly when Text Mode is active) */}
+      {/* Center Hero Typography */}
       <div
-        className={`pointer-events-none fixed inset-0 z-10 flex flex-col items-center justify-center px-6 text-center transition-all duration-500 ${
-          textMode ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
-        }`}
+        className="pointer-events-none fixed inset-0 z-10 flex flex-col items-center justify-center px-6 text-center"
       >
         <p className="relative z-10 mb-3 font-script text-2xl font-medium tracking-wide text-white/95 pond-hero-subtitle sm:mb-5 sm:text-4xl">
           {portfolioConfig.greeting}
@@ -133,9 +150,6 @@ export function App() {
 
       </div>
 
-      {/* Readable Text Portfolio View */}
-      {textMode && <TextPortfolio isNight={isNight} />}
-
       {/* Bottom-center call to action for the full portfolio view. */}
       <div
         data-pond-ui="true"
@@ -143,19 +157,18 @@ export function App() {
       >
         <button
           type="button"
-          onClick={() => setTextMode((prev) => !prev)}
-          aria-label={textMode ? 'Return to interactive pond' : 'View full portfolio'}
+          onClick={() => navigate('/portfolio')}
+          aria-label="View full portfolio"
           className={`group flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-sm font-semibold tracking-wide shadow-lg backdrop-blur-md transition-all hover:-translate-y-0.5 hover:scale-[1.02] active:translate-y-0 active:scale-95 ${
             isNight
               ? 'border-white/25 bg-[#102c4d]/65 text-white hover:bg-[#173b63]/80'
               : 'border-white/60 bg-white/25 text-white hover:bg-white/40'
           }`}
         >
-          {textMode && <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />}
           <span className="pond-hero-subtitle">
-            {textMode ? 'Back to pond' : 'View portfolio'}
+            View portfolio
           </span>
-          {!textMode && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
         </button>
       </div>
     </main>
