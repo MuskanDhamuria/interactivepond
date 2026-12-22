@@ -46,7 +46,7 @@ export class PondAtmosphere {
       driftPhase: Math.random() * Math.PI * 2,
       flickerSpeed: 1.1 + Math.random() * 2.5,
       depth: 0.35 + Math.random() * 0.65,
-      size: 1.4 + Math.random() * 2.4,
+      size: 0.7 + Math.random() * 1.25,
     };
     });
 
@@ -127,22 +127,22 @@ export class PondAtmosphere {
         const px = f.prevNx * width;
         const py = f.prevNy * height;
         const visibleSize = f.size * (0.6 + f.depth * 0.65);
-        const glowR = visibleSize * (5.5 + pulse * 7.5);
+        const glowR = visibleSize * (3.8 + pulse * 4.8);
 
         // A faint trailing streak sells the floating motion at brighter moments.
         ctx.beginPath();
         ctx.moveTo(px, py);
         ctx.lineTo(fx, fy);
-        ctx.strokeStyle = `rgba(220, 255, 135, ${pulse * f.depth * 0.38})`;
+        ctx.strokeStyle = `rgba(255, 226, 163, ${pulse * f.depth * 0.2})`;
         ctx.lineWidth = Math.max(0.6, visibleSize * 0.55);
         ctx.lineCap = 'round';
         ctx.stroke();
 
         const glow = ctx.createRadialGradient(fx, fy, 0, fx, fy, glowR);
-        glow.addColorStop(0, `rgba(255, 255, 218, ${0.98 * pulse})`);
-        glow.addColorStop(0.18, `rgba(239, 255, 151, ${0.72 * pulse})`);
-        glow.addColorStop(0.5, `rgba(178, 244, 92, ${0.25 * pulse})`);
-        glow.addColorStop(1, 'rgba(180, 240, 100, 0)');
+        glow.addColorStop(0, `rgba(255, 255, 235, ${0.95 * pulse})`);
+        glow.addColorStop(0.22, `rgba(255, 225, 158, ${0.54 * pulse})`);
+        glow.addColorStop(0.55, `rgba(255, 174, 92, ${0.14 * pulse})`);
+        glow.addColorStop(1, 'rgba(255, 160, 80, 0)');
         ctx.fillStyle = glow;
         ctx.beginPath();
         ctx.arc(fx, fy, glowR, 0, Math.PI * 2);

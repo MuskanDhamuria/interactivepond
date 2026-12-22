@@ -4,8 +4,17 @@ import { PondCanvas } from './components/PondCanvas';
 import { TextPortfolio } from './components/TextPortfolio';
 import { portfolioConfig } from './config/portfolio';
 
+const NIGHT_FIREFLIES = [
+  [18, 30, 0.2, 5.8], [27, 61, 1.7, 7.1], [34, 24, 3.1, 6.3],
+  [41, 72, 0.9, 7.8], [47, 18, 4.2, 6.7], [53, 64, 2.5, 5.9],
+  [59, 28, 1.2, 7.4], [64, 57, 3.8, 6.1], [71, 22, 0.5, 8.2],
+  [78, 68, 2.9, 6.6], [84, 35, 1.9, 7.6], [13, 52, 3.5, 6.9],
+  [22, 79, 2.1, 8.4], [38, 43, 4.7, 6.4], [56, 80, 0.8, 7.2],
+  [68, 42, 3.3, 8.0], [76, 15, 1.4, 6.2], [88, 58, 4.1, 7.5],
+];
+
 export function App() {
-  const [isNight, setIsNight] = useState(false);
+  const [isNight, setIsNight] = useState(true);
   const [textMode, setTextMode] = useState(false);
 
   useEffect(() => {
@@ -21,23 +30,50 @@ export function App() {
       <div
         aria-hidden="true"
         className={`pond-fog pointer-events-none fixed inset-0 z-[5] transition-opacity duration-700 ${
-          isNight ? 'opacity-30' : 'opacity-20'
+          isNight ? 'opacity-10' : 'opacity-20'
         }`}
       />
 
       <div
         aria-hidden="true"
         className={`pond-vignette pointer-events-none fixed inset-0 z-[6] transition-opacity duration-700 ${
-          isNight ? 'opacity-90' : 'opacity-75'
+          isNight ? 'opacity-20' : 'opacity-75'
         }`}
       />
 
       <div
         aria-hidden="true"
         className={`pond-blue-haze pointer-events-none fixed inset-0 z-[7] transition-opacity duration-700 ${
-          isNight ? 'opacity-28' : 'opacity-38'
+          isNight ? 'opacity-[0.08]' : 'opacity-38'
         }`}
       />
+
+      {/* Warm moon-lantern glow and foreground fireflies for night mode. */}
+      <div
+        aria-hidden="true"
+        className={`pond-night-glow pointer-events-none fixed inset-0 z-[8] transition-opacity duration-1000 ${
+          isNight ? 'opacity-10' : 'opacity-0'
+        }`}
+      />
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none fixed inset-0 z-[9] transition-opacity duration-1000 ${
+          isNight ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        {NIGHT_FIREFLIES.map(([left, top, delay, duration], index) => (
+          <span
+            key={index}
+            className="pond-firefly"
+            style={{
+              left: `${left}%`,
+              top: `${top}%`,
+              animationDelay: `${delay}s`,
+              animationDuration: `${duration}s`,
+            }}
+          />
+        ))}
+      </div>
 
       {/* Delicate outer pastel border frame matching the reference aesthetic */}
       <div
@@ -77,7 +113,7 @@ export function App() {
           textMode ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
         }`}
       >
-        <p className="relative z-10 -mb-2 font-script text-2xl font-medium tracking-wide text-white/95 pond-hero-subtitle sm:-mb-4 sm:text-4xl">
+        <p className="relative z-10 mb-3 font-script text-2xl font-medium tracking-wide text-white/95 pond-hero-subtitle sm:mb-5 sm:text-4xl">
           {portfolioConfig.greeting}
         </p>
 
@@ -89,9 +125,11 @@ export function App() {
           {portfolioConfig.tagline}
         </p>
 
-        <p className="mt-2 font-serif text-sm font-semibold tracking-wide text-white/90 pond-hero-subtitle sm:text-lg">
-          {portfolioConfig.handle}
-        </p>
+        {portfolioConfig.handle && (
+          <p className="mt-2 font-serif text-sm font-semibold tracking-wide text-white/90 pond-hero-subtitle sm:text-lg">
+            {portfolioConfig.handle}
+          </p>
+        )}
 
       </div>
 

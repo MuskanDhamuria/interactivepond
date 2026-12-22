@@ -28,7 +28,7 @@ export interface PortfolioConfig {
   /** One-line subtitle below your name */
   tagline: string;
   /** Handle or short domain shown beneath the tagline */
-  handle: string;
+  handle?: string;
   /** Browser tab title */
   pageTitle: string;
   /** About section paragraphs displayed in Text mode */

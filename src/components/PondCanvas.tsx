@@ -76,12 +76,25 @@ export function PondCanvas({
         // Ignore if asset fails
       });
 
-    const bgImg = new Image();
-    bgImg.crossOrigin = 'anonymous';
-    bgImg.onload = () => {
-      shader?.setBackdropImage(bgImg);
+    const dayBgImg = new Image();
+    const nightBgImg = new Image();
+    dayBgImg.crossOrigin = 'anonymous';
+    nightBgImg.crossOrigin = 'anonymous';
+    let appliedNightBackdrop: boolean | null = null;
+    dayBgImg.onload = () => {
+      if (!isNightRef.current) {
+        shader?.setBackdropImage(dayBgImg);
+        appliedNightBackdrop = false;
+      }
     };
-    bgImg.src = '/assets/pond-backdrop-v13.png';
+    nightBgImg.onload = () => {
+      if (isNightRef.current) {
+        shader?.setBackdropImage(nightBgImg);
+        appliedNightBackdrop = true;
+      }
+    };
+    dayBgImg.src = '/assets/pond-backdrop-v14.png';
+    nightBgImg.src = '/assets/pond-backdrop-night-v2.png';
 
     const pellets: FoodPellet[] = [];
     const sparkles: SparkleParticle[] = [];
@@ -260,6 +273,13 @@ export function PondCanvas({
       const timeSec = (now - startTime) / 1000;
 
       const targetNight = isNightRef.current ? 1 : 0;
+      if (isNightRef.current !== appliedNightBackdrop) {
+        const nextBackdrop = isNightRef.current ? nightBgImg : dayBgImg;
+        if (nextBackdrop.complete && nextBackdrop.naturalWidth > 0) {
+          shader?.setBackdropImage(nextBackdrop);
+          appliedNightBackdrop = isNightRef.current;
+        }
+      }
       nightAmount += (targetNight - nightAmount) * Math.min(1, dt * 3.5);
       pointer.speed *= Math.max(0, 1 - dt * 5);
 

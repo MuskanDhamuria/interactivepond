@@ -121,6 +121,7 @@ const FRAGMENT_SHADER_SOURCE = `
     // Un-premultiply safely & subtly absorb into surrounding pond water color
     vec3 koiRgb = koiSample.a > 0.005 ? koiSample.rgb / koiSample.a : vec3(0.0);
     koiRgb = mix(koiRgb, bgCol * 1.05, 0.14);
+    koiRgb *= mix(1.0, 0.66, u_night);
     vec3 sceneCol = mix(bgCol, koiRgb, koiAlpha);
 
     // Subtle live animated caustics passing OVER both pond floor and koi
@@ -131,9 +132,9 @@ const FRAGMENT_SHADER_SOURCE = `
     // Wave convergence brightens caustics slightly
     causticVal *= (1.0 + clamp(-waveH * 2.2, -0.25, 0.65));
 
-    vec3 dayCausticTint = vec3(0.82, 0.97, 1.0);
+    vec3 dayCausticTint = vec3(1.0, 0.93, 0.72);
     vec3 nightCausticTint = vec3(0.45, 0.74, 0.98);
-    sceneCol += mix(dayCausticTint, nightCausticTint, u_night) * causticVal * mix(0.16, 0.09, u_night);
+    sceneCol += mix(dayCausticTint, nightCausticTint, u_night) * causticVal * mix(0.22, 0.09, u_night);
 
     // Specular sun/moon reflections on active wave slopes
     vec3 N = normalize(vec3(-totalSlope.x * 2.8, -totalSlope.y * 2.8, 1.0));
@@ -144,8 +145,16 @@ const FRAGMENT_SHADER_SOURCE = `
     // Broad glass-like reflection across moving wave slopes
     float slopeMagnitude = length(waveSlope);
     float rippleActivity = smoothstep(0.018, 0.28, slopeMagnitude) * waterMask;
-    vec3 specCol = mix(vec3(0.95, 0.99, 1.0), vec3(0.68, 0.85, 1.0), u_night);
+    vec3 specCol = mix(vec3(1.0, 0.94, 0.76), vec3(0.68, 0.85, 1.0), u_night);
     sceneCol += specCol * spec * (0.32 + rippleActivity * 0.82);
+
+    // Focused warm-white sparkles suggest direct sunlight catching the wave
+    // crests. A soft diagonal band keeps the effect natural and directional.
+    float sunBand = exp(-pow((screenUv.x + screenUv.y * 0.34 - 0.68) * 2.1, 2.0));
+    float sunFacet = pow(max(dot(N, normalize(vec3(-0.34, -0.42, 0.84))), 0.0), 64.0);
+    float sunTwinkle = 0.72 + sin(u_time * 1.8 + screenUv.x * 38.0 + screenUv.y * 27.0) * 0.28;
+    float sunGlint = sunBand * sunFacet * sunTwinkle * waterMask * (1.0 - u_night);
+    sceneCol += vec3(1.0, 0.88, 0.58) * sunGlint * 0.58;
     float glassSheen = pow(max(0.0, dot(normalize(totalSlope + vec2(0.0001)), normalize(vec2(-0.72, -0.34)))), 2.0);
     sceneCol += specCol * rippleActivity * glassSheen * 0.27;
 
@@ -168,7 +177,13 @@ const FRAGMENT_SHADER_SOURCE = `
       gradedNight = mix(gradedNight, nightBright, smoothstep(0.62, 1.0, lum));
       // Preserve hints of hydrangea/koi hue under moonlight
       gradedNight = mix(gradedNight, sceneCol * vec3(0.32, 0.44, 0.72), 0.45);
-      sceneCol = mix(sceneCol, gradedNight, u_night);
+      // Dry shoreline flowers and leaves catch cool moonlight instead of
+      // disappearing into the water's deeper blue grade.
+      vec3 moonlitDry = sceneCol * vec3(0.48, 0.5, 0.68) + vec3(0.014, 0.02, 0.05);
+      float dryMask = 1.0 - smoothstep(0.18, 0.58, waterMask);
+      gradedNight = mix(gradedNight, moonlitDry, dryMask * 0.38);
+      // The night backdrop already contains the main cinematic color grade.
+      sceneCol = mix(sceneCol, gradedNight, u_night * 0.14);
     }
 
     gl_FragColor = vec4(clamp(sceneCol, 0.0, 1.0), 1.0);
