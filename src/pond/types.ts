@@ -32,6 +32,16 @@ export interface SparkleParticle {
   hue: string;
 }
 
+export interface SplashParticle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  maxLife: number;
+  size: number;
+}
+
 export interface Rock {
   /** Normalized 0..1 position */
   nx: number;

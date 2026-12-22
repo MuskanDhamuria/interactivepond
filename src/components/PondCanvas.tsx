@@ -4,7 +4,7 @@ import { loadProcessedDuckSprite, type ProcessedDuckSprite } from '../pond/duckS
 import { PondDuck } from '../pond/ducks';
 import { PondAtmosphere } from '../pond/flora';
 import { KoiFish, type KoiPattern } from '../pond/koi';
-import type { FoodPellet, SparkleParticle } from '../pond/types';
+import type { FoodPellet, SparkleParticle, SplashParticle } from '../pond/types';
 import { WaterShaderRenderer } from '../pond/waterShader';
 import { WaterWaveField } from '../pond/waveField';
 
@@ -87,6 +87,8 @@ export function PondCanvas({
 
     const pellets: FoodPellet[] = [];
     const sparkles: SparkleParticle[] = [];
+    const splashes: SplashParticle[] = [];
+    const splashRings: { x: number; y: number; life: number; maxLife: number }[] = [];
     let nextPelletId = 1;
 
     let nightAmount = isNightRef.current ? 1 : 0;
@@ -116,6 +118,23 @@ export function PondCanvas({
           maxLife: 0.5 + Math.random() * 0.35,
           size: 1.8 + Math.random() * 2.2,
           hue: warm ? 'rgba(255, 224, 178,' : 'rgba(235, 252, 255,',
+        });
+      }
+    };
+
+    const spawnFoodSplash = (x: number, y: number) => {
+      splashRings.push({ x, y, life: 0, maxLife: 0.75 });
+      for (let i = 0; i < 20; i++) {
+        const angle = -Math.PI * (0.18 + Math.random() * 0.64);
+        const speed = 85 + Math.random() * 105;
+        splashes.push({
+          x,
+          y: y - 2,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 0,
+          maxLife: 0.55 + Math.random() * 0.35,
+          size: 2.2 + Math.random() * 3.2,
         });
       }
     };
@@ -216,6 +235,7 @@ export function PondCanvas({
       if (!hitDuck) {
         waveField.dropImpulse(px / width, py / height, 3.2, 0.95);
         spawnSparkles(px, py, 6, false);
+        spawnFoodSplash(px, py);
         audioRef.current?.playWaterPlink();
 
         const pelletCount = 2 + Math.floor(Math.random() * 2);
@@ -305,13 +325,88 @@ export function PondCanvas({
 
         const bob = Math.sin(timeSec * 4 + p.id) * 1.0;
         ctx.save();
+        ctx.translate(p.x, p.y + bob);
+        ctx.rotate(p.id * 1.73);
+
+        // Soft contact shadow makes the pellet feel like it is resting on water.
         ctx.beginPath();
-        ctx.arc(p.x, p.y + bob, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = nightAmount > 0.5 ? '#e7c47a' : '#d98a42';
+        ctx.ellipse(1.2, 2.2, p.radius * 1.25, p.radius * 0.62, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(48, 48, 28, 0.24)';
         ctx.fill();
-        ctx.strokeStyle = 'rgba(255, 250, 232, 0.75)';
-        ctx.lineWidth = 0.85;
+
+        // Slightly irregular, grainy fish-food pellet.
+        ctx.beginPath();
+        ctx.moveTo(p.radius, 0);
+        for (let n = 1; n <= 8; n++) {
+          const a = (n / 8) * Math.PI * 2;
+          const irregular = p.radius * (0.84 + ((p.id * 7 + n * 11) % 5) * 0.045);
+          ctx.lineTo(Math.cos(a) * irregular, Math.sin(a) * irregular);
+        }
+        ctx.closePath();
+        const pelletGradient = ctx.createRadialGradient(
+          -p.radius * 0.35,
+          -p.radius * 0.4,
+          0.2,
+          0,
+          0,
+          p.radius * 1.2
+        );
+        pelletGradient.addColorStop(0, nightAmount > 0.5 ? '#fff1b8' : '#fff5c9');
+        pelletGradient.addColorStop(0.62, nightAmount > 0.5 ? '#d9b968' : '#e7c77c');
+        pelletGradient.addColorStop(1, nightAmount > 0.5 ? '#a77d35' : '#bd9147');
+        ctx.fillStyle = pelletGradient;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(126, 88, 34, 0.68)';
+        ctx.lineWidth = 0.65;
         ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(-p.radius * 0.3, -p.radius * 0.35, Math.max(0.45, p.radius * 0.18), 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 225, 155, 0.7)';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Bright expanding rings make the food impact readable against moving water.
+      for (let i = splashRings.length - 1; i >= 0; i--) {
+        const ring = splashRings[i];
+        ring.life += dt;
+        if (ring.life >= ring.maxLife) {
+          splashRings.splice(i, 1);
+          continue;
+        }
+        const progress = ring.life / ring.maxLife;
+        const radius = 8 + progress * 50;
+        ctx.save();
+        ctx.translate(ring.x, ring.y);
+        ctx.scale(1, 0.42);
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(226, 252, 255, ${(1 - progress) * 0.9})`;
+        ctx.lineWidth = 3.2 - progress * 1.8;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Brief arcing droplets created when food hits the pond.
+      for (let i = splashes.length - 1; i >= 0; i--) {
+        const drop = splashes[i];
+        drop.life += dt;
+        if (drop.life >= drop.maxLife) {
+          splashes.splice(i, 1);
+          continue;
+        }
+        drop.vy += 300 * dt;
+        drop.x += drop.vx * dt;
+        drop.y += drop.vy * dt;
+        const alpha = 1 - drop.life / drop.maxLife;
+        ctx.save();
+        ctx.translate(drop.x, drop.y);
+        ctx.rotate(Math.atan2(drop.vy, drop.vx));
+        ctx.beginPath();
+        ctx.ellipse(0, 0, drop.size * 1.9, drop.size * 0.72, 0, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(234, 253, 255, ${alpha * 0.98})`;
+        ctx.fill();
         ctx.restore();
       }
 
