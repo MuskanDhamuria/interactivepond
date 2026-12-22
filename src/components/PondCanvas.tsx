@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { PondAudio } from '../pond/audio';
 import { loadProcessedDuckSprite, type ProcessedDuckSprite } from '../pond/duckSprite';
 import { PondDuck } from '../pond/ducks';
 import { PondAtmosphere } from '../pond/flora';
@@ -10,8 +9,6 @@ import { WaterWaveField } from '../pond/waveField';
 
 interface PondCanvasProps {
   isNight: boolean;
-  audioRef: React.MutableRefObject<PondAudio | null>;
-  onFirstInteract: () => void;
 }
 
 const KOI_PATTERNS: KoiPattern[] = [
@@ -25,17 +22,18 @@ const KOI_PATTERNS: KoiPattern[] = [
   'kohaku',
   'yamabuki',
   'sanke',
+  'kohaku',
+  'pink',
+  'platinum',
+  'orange',
 ];
 
 export function PondCanvas({
   isNight,
-  audioRef,
-  onFirstInteract,
 }: PondCanvasProps) {
   const glCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const isNightRef = useRef(isNight);
-  const interactedRef = useRef(false);
 
   useEffect(() => {
     isNightRef.current = isNight;
@@ -65,8 +63,8 @@ export function PondCanvas({
       (pattern, i) => new KoiFish(width, height, pattern, i)
     );
     const ducks = [
-      new PondDuck(width, height, 0.17, 0.76, true, 0.16),
-      new PondDuck(width, height, 0.63, 0.84, false, -0.13),
+      new PondDuck(width, height, 0.46, 0.27, true, 0.14),
+      new PondDuck(width, height, 0.57, 0.18, false, -0.12),
     ];
 
     let duckSprite: ProcessedDuckSprite | null = null;
@@ -83,18 +81,20 @@ export function PondCanvas({
     bgImg.onload = () => {
       shader?.setBackdropImage(bgImg);
     };
-    bgImg.src = '/assets/pond-backdrop-v3.png';
+    bgImg.src = '/assets/pond-backdrop-v13.png';
 
     const pellets: FoodPellet[] = [];
     const sparkles: SparkleParticle[] = [];
     const splashes: SplashParticle[] = [];
     const splashRings: { x: number; y: number; life: number; maxLife: number }[] = [];
+    const rainRipples: { x: number; y: number; life: number; maxLife: number }[] = [];
     let nextPelletId = 1;
 
     let nightAmount = isNightRef.current ? 1 : 0;
     const startTime = performance.now();
     let lastFrameTime = startTime;
     let lastMoveWaveTime = 0;
+    let nextRainDropAt = startTime + 250 + Math.random() * 350;
 
     const pointer = {
       x: width * 0.5,
@@ -123,18 +123,18 @@ export function PondCanvas({
     };
 
     const spawnFoodSplash = (x: number, y: number) => {
-      splashRings.push({ x, y, life: 0, maxLife: 0.75 });
-      for (let i = 0; i < 20; i++) {
+      splashRings.push({ x, y, life: 0, maxLife: 0.9 });
+      for (let i = 0; i < 28; i++) {
         const angle = -Math.PI * (0.18 + Math.random() * 0.64);
-        const speed = 85 + Math.random() * 105;
+        const speed = 120 + Math.random() * 130;
         splashes.push({
           x,
           y: y - 2,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           life: 0,
-          maxLife: 0.55 + Math.random() * 0.35,
-          size: 2.2 + Math.random() * 3.2,
+          maxLife: 0.65 + Math.random() * 0.4,
+          size: 3 + Math.random() * 3.8,
         });
       }
     };
@@ -165,13 +165,6 @@ export function PondCanvas({
 
     resize();
     window.addEventListener('resize', resize);
-
-    const markInteracted = () => {
-      if (!interactedRef.current) {
-        interactedRef.current = true;
-        onFirstInteract();
-      }
-    };
 
     const handlePointerMove = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null;
@@ -215,7 +208,6 @@ export function PondCanvas({
         return;
       }
 
-      markInteracted();
       const timeSec = (performance.now() - startTime) / 1000;
       const px = e.clientX;
       const py = e.clientY;
@@ -226,7 +218,6 @@ export function PondCanvas({
           duck.triggerHappy();
           waveField.dropImpulse(px / width, py / height, 3.6, 0.85);
           spawnSparkles(px, py - 10, 10, true);
-          audioRef.current?.playDuckQuack();
           hitDuck = true;
           break;
         }
@@ -236,7 +227,6 @@ export function PondCanvas({
         waveField.dropImpulse(px / width, py / height, 3.2, 0.95);
         spawnSparkles(px, py, 6, false);
         spawnFoodSplash(px, py);
-        audioRef.current?.playWaterPlink();
 
         const pelletCount = 2 + Math.floor(Math.random() * 2);
         for (let i = 0; i < pelletCount; i++) {
@@ -272,6 +262,21 @@ export function PondCanvas({
       const targetNight = isNightRef.current ? 1 : 0;
       nightAmount += (targetNight - nightAmount) * Math.min(1, dt * 3.5);
       pointer.speed *= Math.max(0, 1 - dt * 5);
+
+      // Very light rain: one isolated drop at an irregular interval, kept
+      // inside the open oval so it does not land on the floral border.
+      if (now >= nextRainDropAt) {
+        const dropCount = Math.random() < 0.38 ? 2 : 1;
+        for (let i = 0; i < dropCount; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const radius = Math.sqrt(Math.random()) * 0.8;
+          const rainX = width * 0.5 + Math.cos(angle) * width * 0.34 * radius;
+          const rainY = height * 0.5 + Math.sin(angle) * height * 0.31 * radius;
+          rainRipples.push({ x: rainX, y: rainY, life: i * -0.08, maxLife: 1.05 });
+          waveField.dropImpulse(rainX / width, rainY / height, 1.65, 0.28);
+        }
+        nextRainDropAt = now + 280 + Math.random() * 420;
+      }
 
       // 1. Update koi & render them into offscreen underwater texture
       if (koiCtx) {
@@ -376,15 +381,51 @@ export function PondCanvas({
           continue;
         }
         const progress = ring.life / ring.maxLife;
-        const radius = 8 + progress * 50;
+        const radius = 10 + progress * 75;
         ctx.save();
         ctx.translate(ring.x, ring.y);
         ctx.scale(1, 0.42);
         ctx.beginPath();
         ctx.arc(0, 0, radius, 0, Math.PI * 2);
         ctx.strokeStyle = `rgba(226, 252, 255, ${(1 - progress) * 0.9})`;
-        ctx.lineWidth = 3.2 - progress * 1.8;
+        ctx.lineWidth = 4.2 - progress * 2.2;
         ctx.stroke();
+        ctx.restore();
+      }
+
+      // Small, widely spaced rain rings with a brief bright impact point.
+      for (let i = rainRipples.length - 1; i >= 0; i--) {
+        const drop = rainRipples[i];
+        drop.life += dt;
+        if (drop.life >= drop.maxLife) {
+          rainRipples.splice(i, 1);
+          continue;
+        }
+        if (drop.life < 0) continue;
+        const progress = drop.life / drop.maxLife;
+        const alpha = Math.sin(progress * Math.PI) * 0.72;
+        ctx.save();
+        ctx.translate(drop.x, drop.y);
+        ctx.scale(1, 0.44);
+        ctx.beginPath();
+        ctx.arc(0, 0, 2 + progress * 27, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(225, 249, 255, ${alpha})`;
+        ctx.lineWidth = 1.85 - progress * 0.55;
+        ctx.stroke();
+        if (progress > 0.2) {
+          const innerProgress = (progress - 0.2) / 0.8;
+          ctx.beginPath();
+          ctx.arc(0, 0, 2 + innerProgress * 17, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(238, 253, 255, ${alpha * 0.58})`;
+          ctx.lineWidth = 1.15;
+          ctx.stroke();
+        }
+        if (progress < 0.22) {
+          ctx.beginPath();
+          ctx.arc(0, 0, 1.8 - progress * 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(245, 254, 255, ${(1 - progress / 0.22) * 0.72})`;
+          ctx.fill();
+        }
         ctx.restore();
       }
 
@@ -449,7 +490,7 @@ export function PondCanvas({
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);
     };
-  }, [audioRef, onFirstInteract]);
+  }, []);
 
   return (
     <div

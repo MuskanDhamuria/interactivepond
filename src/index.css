@@ -18,12 +18,80 @@
 
 .pond-hero-title {
   text-shadow:
-    0 2px 24px rgba(135, 226, 245, 0.55),
-    0 4px 48px rgba(15, 78, 108, 0.25);
+    0 2px 16px rgba(217, 250, 255, 0.36),
+    0 6px 26px rgba(7, 43, 70, 0.38);
+}
+
+.pond-vignette {
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 38%, rgba(6, 49, 83, 0.08) 62%, rgba(3, 24, 55, 0.42) 100%),
+    linear-gradient(to bottom, rgba(4, 31, 68, 0.25), transparent 28%, transparent 72%, rgba(4, 30, 58, 0.12));
+  mix-blend-mode: multiply;
+}
+
+.pond-blue-haze {
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(75, 145, 188, 0.05) 0%, rgba(32, 82, 132, 0.09) 58%, rgba(8, 35, 78, 0.17) 100%),
+    linear-gradient(135deg, rgba(33, 91, 142, 0.08), rgba(10, 48, 98, 0.12));
+  backdrop-filter: brightness(0.97) saturate(0.95) contrast(0.99);
+  -webkit-backdrop-filter: brightness(0.97) saturate(0.95) contrast(0.99);
+  mix-blend-mode: multiply;
 }
 
 .pond-hero-subtitle {
   text-shadow:
     0 1px 14px rgba(12, 68, 92, 0.45),
     0 0 24px rgba(190, 242, 255, 0.35);
+}
+
+.pond-fog {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 48% 52%, rgba(235, 252, 255, 0.2) 0%, rgba(223, 246, 252, 0.1) 38%, transparent 72%),
+    linear-gradient(115deg, rgba(225, 242, 250, 0.13), transparent 42%, rgba(242, 225, 248, 0.1));
+  backdrop-filter: blur(0.7px) saturate(0.88);
+}
+
+.pond-fog::before,
+.pond-fog::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  will-change: transform, opacity;
+  mix-blend-mode: screen;
+}
+
+.pond-fog::before {
+  background:
+    radial-gradient(ellipse at 20% 36%, rgba(235, 248, 255, 0.3) 0 10%, transparent 33%),
+    radial-gradient(ellipse at 68% 58%, rgba(225, 245, 250, 0.27) 0 12%, transparent 38%),
+    radial-gradient(ellipse at 91% 24%, rgba(245, 232, 250, 0.2) 0 8%, transparent 30%);
+  filter: blur(28px);
+  animation: pond-fog-drift-a 24s ease-in-out infinite alternate;
+}
+
+.pond-fog::after {
+  background:
+    radial-gradient(ellipse at 35% 72%, rgba(242, 252, 255, 0.26) 0 9%, transparent 34%),
+    radial-gradient(ellipse at 76% 35%, rgba(225, 241, 250, 0.22) 0 11%, transparent 36%);
+  filter: blur(38px);
+  opacity: 0.78;
+  animation: pond-fog-drift-b 31s ease-in-out infinite alternate;
+}
+
+@keyframes pond-fog-drift-a {
+  from { transform: translate3d(-5%, -2%, 0) scale(1.03); }
+  to { transform: translate3d(7%, 3%, 0) scale(1.12); }
+}
+
+@keyframes pond-fog-drift-b {
+  from { transform: translate3d(5%, 3%, 0) scale(1.1); }
+  to { transform: translate3d(-7%, -4%, 0) scale(1.02); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pond-fog::before,
+  .pond-fog::after {
+    animation: none;
+  }
 }

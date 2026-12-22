@@ -104,7 +104,7 @@ export class KoiFish {
   constructor(width: number, height: number, pattern: KoiPattern, index: number) {
     this.pattern = pattern;
     // Natural slim pond koi proportions
-    this.size = 7.4 + (index % 4) * 1.45 + Math.random() * 1.6;
+    this.size = 11.3 + (index % 4) * 2.15 + Math.random() * 2.4;
     this.depth = (index % 3) * 0.22;
     this.baseSpeed = 30 + Math.random() * 20;
     this.speed = this.baseSpeed;

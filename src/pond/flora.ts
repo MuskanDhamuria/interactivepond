@@ -1,9 +1,14 @@
 interface Firefly {
   nx: number;
   ny: number;
+  prevNx: number;
+  prevNy: number;
   vx: number;
   vy: number;
   phase: number;
+  driftPhase: number;
+  flickerSpeed: number;
+  depth: number;
   size: number;
 }
 
@@ -27,14 +32,23 @@ export class PondAtmosphere {
   private petals: FloatingPetal[];
 
   constructor(width: number, height: number) {
-    this.fireflies = Array.from({ length: 26 }, () => ({
-      nx: 0.08 + Math.random() * 0.84,
-      ny: 0.1 + Math.random() * 0.8,
-      vx: (Math.random() - 0.5) * 0.016,
-      vy: (Math.random() - 0.5) * 0.012,
+    this.fireflies = Array.from({ length: 34 }, () => {
+      const nx = 0.06 + Math.random() * 0.88;
+      const ny = 0.08 + Math.random() * 0.84;
+      return {
+      nx,
+      ny,
+      prevNx: nx,
+      prevNy: ny,
+      vx: (Math.random() - 0.5) * 0.012,
+      vy: (Math.random() - 0.5) * 0.009,
       phase: Math.random() * Math.PI * 2,
-      size: 2.2 + Math.random() * 2.5,
-    }));
+      driftPhase: Math.random() * Math.PI * 2,
+      flickerSpeed: 1.1 + Math.random() * 2.5,
+      depth: 0.35 + Math.random() * 0.65,
+      size: 1.4 + Math.random() * 2.4,
+    };
+    });
 
     const petalColors = ['#f6dcff', '#dce8ff', '#ffffff', '#edd8ff'];
     this.petals = Array.from({ length: 10 }, () => ({
@@ -62,11 +76,21 @@ export class PondAtmosphere {
     }
 
     for (const f of this.fireflies) {
-      f.phase += dt * 2.2;
-      f.nx += f.vx * dt + Math.sin(f.phase * 0.7) * 0.004 * dt;
-      f.ny += f.vy * dt + Math.cos(f.phase * 0.6) * 0.004 * dt;
-      if (f.nx < 0.04 || f.nx > 0.96) f.vx *= -1;
-      if (f.ny < 0.06 || f.ny > 0.94) f.vy *= -1;
+      f.prevNx = f.nx;
+      f.prevNy = f.ny;
+      f.phase += dt * f.flickerSpeed;
+      f.driftPhase += dt * (0.35 + f.depth * 0.45);
+
+      // Layered curves avoid straight, mechanical movement.
+      const curveX = Math.sin(f.driftPhase) * 0.004 + Math.sin(f.driftPhase * 2.37) * 0.0018;
+      const curveY = Math.cos(f.driftPhase * 0.83) * 0.003 + Math.sin(f.driftPhase * 1.71) * 0.0014;
+      f.nx += (f.vx + curveX) * dt;
+      f.ny += (f.vy + curveY) * dt;
+
+      if (f.nx < 0.035) { f.nx = 0.035; f.vx = Math.abs(f.vx); }
+      if (f.nx > 0.965) { f.nx = 0.965; f.vx = -Math.abs(f.vx); }
+      if (f.ny < 0.055) { f.ny = 0.055; f.vy = Math.abs(f.vy); }
+      if (f.ny > 0.945) { f.ny = 0.945; f.vy = -Math.abs(f.vy); }
     }
   }
 
@@ -93,18 +117,40 @@ export class PondAtmosphere {
     if (nightAmount > 0.02) {
       ctx.save();
       for (const f of this.fireflies) {
-        const pulse = (Math.sin(f.phase) * 0.5 + 0.5) * nightAmount;
-        if (pulse < 0.05) continue;
+        // Two frequencies create irregular flashes with occasional bright peaks.
+        const slowPulse = Math.sin(f.phase) * 0.5 + 0.5;
+        const quickFlicker = Math.sin(f.phase * 2.73 + f.driftPhase) * 0.5 + 0.5;
+        const pulse = Math.pow(slowPulse, 2.2) * (0.68 + quickFlicker * 0.32) * nightAmount;
+        if (pulse < 0.025) continue;
         const fx = f.nx * width;
         const fy = f.ny * height;
-        const glowR = f.size * (6.5 + pulse * 5.5);
+        const px = f.prevNx * width;
+        const py = f.prevNy * height;
+        const visibleSize = f.size * (0.6 + f.depth * 0.65);
+        const glowR = visibleSize * (5.5 + pulse * 7.5);
+
+        // A faint trailing streak sells the floating motion at brighter moments.
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(fx, fy);
+        ctx.strokeStyle = `rgba(220, 255, 135, ${pulse * f.depth * 0.38})`;
+        ctx.lineWidth = Math.max(0.6, visibleSize * 0.55);
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
         const glow = ctx.createRadialGradient(fx, fy, 0, fx, fy, glowR);
-        glow.addColorStop(0, `rgba(255, 245, 178, ${0.95 * pulse})`);
-        glow.addColorStop(0.32, `rgba(210, 248, 128, ${0.42 * pulse})`);
+        glow.addColorStop(0, `rgba(255, 255, 218, ${0.98 * pulse})`);
+        glow.addColorStop(0.18, `rgba(239, 255, 151, ${0.72 * pulse})`);
+        glow.addColorStop(0.5, `rgba(178, 244, 92, ${0.25 * pulse})`);
         glow.addColorStop(1, 'rgba(180, 240, 100, 0)');
         ctx.fillStyle = glow;
         ctx.beginPath();
         ctx.arc(fx, fy, glowR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(fx, fy, Math.max(0.75, visibleSize * (0.42 + pulse * 0.16)), 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 225, ${0.7 + pulse * 0.3})`;
         ctx.fill();
       }
       ctx.restore();

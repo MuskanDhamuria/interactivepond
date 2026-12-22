@@ -95,9 +95,20 @@ const FRAGMENT_SHADER_SOURCE = `
     // Stronger refraction makes active swipes read like curved glass laid over the pond.
     vec2 refractOffset = totalSlope * 0.036;
 
+    // Broad, slow currents keep idle water alive without making the shoreline
+    // or animals appear to slide. Two crossing waves avoid a mechanical loop.
+    vec2 naturalFlow = vec2(
+      sin(screenUv.y * 8.0 + u_time * 0.58) +
+        sin(screenUv.x * 4.5 - u_time * 0.38) * 0.55 +
+        sin((screenUv.x + screenUv.y) * 10.0 + u_time * 0.27) * 0.28,
+      cos(screenUv.x * 7.0 - u_time * 0.52) +
+        cos(screenUv.y * 5.2 + u_time * 0.34) * 0.52 +
+        cos((screenUv.x - screenUv.y) * 9.0 - u_time * 0.24) * 0.26
+    ) * 0.0052 * waterMask;
+
     // Refract both pond bed and submerged koi fish
-    vec2 refractedBgUv = clamp(bgUv + refractOffset, 0.001, 0.999);
-    vec2 refractedKoiUv = clamp(screenUv + refractOffset * 1.2, 0.001, 0.999);
+    vec2 refractedBgUv = clamp(bgUv + refractOffset + naturalFlow, 0.001, 0.999);
+    vec2 refractedKoiUv = clamp(screenUv + refractOffset * 1.2 + naturalFlow * 0.55, 0.001, 0.999);
 
     vec3 bgCol = u_hasBackdrop > 0.5
       ? texture2D(u_backdrop, refractedBgUv).rgb
@@ -113,9 +124,9 @@ const FRAGMENT_SHADER_SOURCE = `
     vec3 sceneCol = mix(bgCol, koiRgb, koiAlpha);
 
     // Subtle live animated caustics passing OVER both pond floor and koi
-    vec2 cUv = aspectUv * 0.58 + refractOffset * 2.2 + vec2(u_time * 0.012, u_time * 0.007);
-    float c1 = causticLayer(cUv, u_time * 0.42);
-    float c2 = causticLayer(cUv * 0.72 - vec2(u_time * 0.01, 0.0), u_time * 0.28);
+    vec2 cUv = aspectUv * 0.58 + refractOffset * 2.2 + naturalFlow * 1.5 + vec2(u_time * 0.022, u_time * 0.013);
+    float c1 = causticLayer(cUv, u_time * 0.58);
+    float c2 = causticLayer(cUv * 0.72 - vec2(u_time * 0.018, 0.0), u_time * 0.4);
     float causticVal = (c1 * 0.65 + c2 * 0.35) * waterMask;
     // Wave convergence brightens caustics slightly
     causticVal *= (1.0 + clamp(-waveH * 2.2, -0.25, 0.65));

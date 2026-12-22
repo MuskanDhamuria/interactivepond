@@ -28,7 +28,7 @@ export class PondDuck {
     this.facingRight = facingRight;
     this.orbitPhase = Math.random() * Math.PI * 2;
     this.orbitSpeed = orbitSpeed;
-    this.pathLane = homeNy < 0.8 ? -1 : 1;
+    this.pathLane = orbitSpeed > 0 ? -1 : 1;
     this.bobPhase = Math.random() * Math.PI * 2;
     this.angle = facingRight ? -0.2 : Math.PI + 0.2;
     this.scale = Math.max(0.7, Math.min(1.15, Math.min(width, height) / 860));
@@ -41,7 +41,7 @@ export class PondDuck {
   }
 
   hitTest(px: number, py: number): boolean {
-    const r = 52 * this.scale;
+    const r = 78 * this.scale;
     return Math.hypot(px - this.x, py - this.y) <= r;
   }
 
@@ -129,7 +129,7 @@ export class PondDuck {
 
     // 3. Draw 3D-rendered duck sprite
     if (sprite) {
-      const targetWidth = 112 * s;
+      const targetWidth = 170 * s;
       const targetHeight = (sprite.height / sprite.width) * targetWidth;
 
       ctx.save();
