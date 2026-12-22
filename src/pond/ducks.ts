@@ -13,6 +13,7 @@ export class PondDuck {
   scale: number;
   happyTimer = 0;
   lastWakeTime = 0;
+  pathLane: number;
 
   constructor(
     width: number,
@@ -27,6 +28,7 @@ export class PondDuck {
     this.facingRight = facingRight;
     this.orbitPhase = Math.random() * Math.PI * 2;
     this.orbitSpeed = orbitSpeed;
+    this.pathLane = homeNy < 0.8 ? -1 : 1;
     this.bobPhase = Math.random() * Math.PI * 2;
     this.angle = facingRight ? -0.2 : Math.PI + 0.2;
     this.scale = Math.max(0.7, Math.min(1.15, Math.min(width, height) / 860));
@@ -60,16 +62,22 @@ export class PondDuck {
       this.happyTimer = Math.max(0, this.happyTimer - dt);
     }
 
-    const radiusX = Math.min(36, width * 0.036);
-    const radiusY = Math.min(20, height * 0.024);
-
-    const targetX = this.homeNx * width + Math.cos(this.orbitPhase) * radiusX;
-    const targetY = this.homeNy * height + Math.sin(this.orbitPhase * 0.85) * radiusY;
+    // Follow a broad, looping route across the open pond instead of circling
+    // one fixed point. The second harmonic creates a natural figure-eight.
+    const radiusX = Math.max(95, width * 0.3);
+    const radiusY = Math.max(70, height * 0.27);
+    const targetX = width * 0.5 + Math.cos(this.orbitPhase) * radiusX;
+    const targetY =
+      height * 0.52 +
+      Math.sin(this.orbitPhase * 2 + this.pathLane * 0.7) * radiusY * 0.58 +
+      this.pathLane * height * 0.055;
 
     const dx = targetX - this.x;
     const dy = targetY - this.y;
-    this.x += dx * Math.min(1, dt * 1.3);
-    this.y += dy * Math.min(1, dt * 1.3);
+    this.x += dx * Math.min(1, dt * 0.75);
+    this.y += dy * Math.min(1, dt * 0.75);
+    if (Math.abs(dx) > 1) this.facingRight = dx > 0;
+    this.angle = Math.max(-0.12, Math.min(0.12, Math.atan2(dy, Math.abs(dx)) * 0.22));
 
     if (timeSec - this.lastWakeTime > 0.45) {
       this.lastWakeTime = timeSec;
@@ -128,7 +136,7 @@ export class PondDuck {
       if (!this.facingRight) {
         ctx.scale(-1, 1);
       }
-      ctx.rotate(wiggle);
+      ctx.rotate((this.facingRight ? this.angle : -this.angle) + wiggle);
       if (nightAmount > 0.02) {
         ctx.filter = `brightness(${1 - nightAmount * 0.32}) saturate(${1 - nightAmount * 0.18}) hue-rotate(${nightAmount * 8}deg)`;
       }

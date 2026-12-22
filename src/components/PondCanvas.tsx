@@ -19,7 +19,7 @@ const KOI_PATTERNS: KoiPattern[] = [
   'yamabuki',
   'platinum',
   'sanke',
-  'kohaku',
+  'pink',
   'orange',
   'platinum',
   'kohaku',

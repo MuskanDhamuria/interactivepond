@@ -1,6 +1,6 @@
 import type { FoodPellet, Vec2 } from './types';
 
-export type KoiPattern = 'kohaku' | 'yamabuki' | 'platinum' | 'sanke' | 'orange';
+export type KoiPattern = 'kohaku' | 'yamabuki' | 'platinum' | 'sanke' | 'orange' | 'pink';
 
 interface KoiSpot {
   color: string;
@@ -21,53 +21,63 @@ interface KoiStyle {
 
 const KOI_STYLES: Record<KoiPattern, KoiStyle> = {
   kohaku: {
-    bodyLight: '#fbfcfe',
-    bodyMid: '#eaeff5',
-    bodyDark: '#bcc8d6',
+    bodyLight: '#fffaf2',
+    bodyMid: '#f3e9dc',
+    bodyDark: '#b9a99a',
     finTint: 'rgba(248, 252, 255, 0.44)',
     spots: [
-      { color: '#d84a28', segIdx: 1, rxScale: 1.45, ryScale: 0.78, sideOffset: 0.08, angleOffset: 0.12 },
-      { color: '#e35d35', segIdx: 2, rxScale: 1.2, ryScale: 0.68, sideOffset: -0.15, angleOffset: -0.18 },
-      { color: '#d64725', segIdx: 5, rxScale: 1.35, ryScale: 0.72, sideOffset: 0.12, angleOffset: 0.1 },
+      { color: '#f02716', segIdx: 1, rxScale: 1.45, ryScale: 0.78, sideOffset: 0.08, angleOffset: 0.12 },
+      { color: '#ff3b1f', segIdx: 2, rxScale: 1.2, ryScale: 0.68, sideOffset: -0.15, angleOffset: -0.18 },
+      { color: '#e91d0c', segIdx: 5, rxScale: 1.35, ryScale: 0.72, sideOffset: 0.12, angleOffset: 0.1 },
     ],
   },
   yamabuki: {
-    bodyLight: '#f8df7c',
-    bodyMid: '#e8bd47',
-    bodyDark: '#b98b24',
+    bodyLight: '#fff36b',
+    bodyMid: '#f0c900',
+    bodyDark: '#a86e00',
     finTint: 'rgba(252, 234, 165, 0.42)',
     spots: [
       { color: 'rgba(255, 246, 198, 0.55)', segIdx: 2, rxScale: 1.8, ryScale: 0.55, sideOffset: 0, angleOffset: 0 },
     ],
   },
   platinum: {
-    bodyLight: '#f6fbff',
-    bodyMid: '#dce7f0',
-    bodyDark: '#a3b8c9',
-    finTint: 'rgba(240, 248, 255, 0.46)',
+    bodyLight: '#e9fbff',
+    bodyMid: '#8ed8ed',
+    bodyDark: '#397d9b',
+    finTint: 'rgba(168, 231, 250, 0.52)',
     spots: [
-      { color: 'rgba(255, 255, 255, 0.6)', segIdx: 2, rxScale: 1.7, ryScale: 0.52, sideOffset: 0, angleOffset: 0 },
+      { color: 'rgba(255, 255, 255, 0.88)', segIdx: 2, rxScale: 1.7, ryScale: 0.52, sideOffset: 0, angleOffset: 0 },
     ],
   },
   sanke: {
-    bodyLight: '#faf8f4',
-    bodyMid: '#e7e4df',
-    bodyDark: '#b7b5b0',
+    bodyLight: '#fffdf5',
+    bodyMid: '#ddd9ce',
+    bodyDark: '#8d8b87',
     finTint: 'rgba(248, 248, 252, 0.44)',
     spots: [
-      { color: '#d64625', segIdx: 1, rxScale: 1.3, ryScale: 0.74, sideOffset: 0.1, angleOffset: 0.15 },
-      { color: '#272c35', segIdx: 3, rxScale: 0.85, ryScale: 0.56, sideOffset: -0.22, angleOffset: -0.2 },
-      { color: '#d64625', segIdx: 5, rxScale: 1.25, ryScale: 0.68, sideOffset: 0.06, angleOffset: 0.08 },
-      { color: '#272c35', segIdx: 7, rxScale: 0.65, ryScale: 0.42, sideOffset: 0.15, angleOffset: 0.2 },
+      { color: '#ff2815', segIdx: 1, rxScale: 1.3, ryScale: 0.74, sideOffset: 0.1, angleOffset: 0.15 },
+      { color: '#101820', segIdx: 3, rxScale: 0.85, ryScale: 0.56, sideOffset: -0.22, angleOffset: -0.2 },
+      { color: '#ef1d0c', segIdx: 5, rxScale: 1.25, ryScale: 0.68, sideOffset: 0.06, angleOffset: 0.08 },
+      { color: '#101820', segIdx: 7, rxScale: 0.65, ryScale: 0.42, sideOffset: 0.15, angleOffset: 0.2 },
     ],
   },
   orange: {
-    bodyLight: '#f6a766',
-    bodyMid: '#df7b39',
-    bodyDark: '#a84f1d',
-    finTint: 'rgba(248, 185, 130, 0.42)',
+    bodyLight: '#fff0c7',
+    bodyMid: '#ff7a18',
+    bodyDark: '#e83f12',
+    finTint: 'rgba(255, 174, 92, 0.58)',
     spots: [
-      { color: 'rgba(255, 212, 165, 0.48)', segIdx: 2, rxScale: 1.6, ryScale: 0.55, sideOffset: 0, angleOffset: 0 },
+      { color: 'rgba(255, 241, 203, 0.9)', segIdx: 2, rxScale: 1.6, ryScale: 0.55, sideOffset: 0, angleOffset: 0 },
+    ],
+  },
+  pink: {
+    bodyLight: '#fff0f8',
+    bodyMid: '#ff7fbd',
+    bodyDark: '#d93688',
+    finTint: 'rgba(255, 170, 215, 0.58)',
+    spots: [
+      { color: 'rgba(255, 225, 243, 0.92)', segIdx: 2, rxScale: 1.35, ryScale: 0.62, sideOffset: -0.08, angleOffset: 0.12 },
+      { color: '#f02d91', segIdx: 5, rxScale: 1.05, ryScale: 0.58, sideOffset: 0.12, angleOffset: -0.08 },
     ],
   },
 };
@@ -349,6 +359,38 @@ export class KoiFish {
       ctx.restore();
     }
 
+    // Fine overlapping scale glints that follow the articulated body curve.
+    ctx.save();
+    ctx.globalCompositeOperation = 'soft-light';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+    ctx.lineWidth = Math.max(0.45, s * 0.045);
+    for (let i = 1; i <= 8; i++) {
+      const seg = this.segments[i];
+      const next = this.segments[Math.min(SEGMENT_COUNT - 1, i + 1)];
+      const ang = Math.atan2(seg.y - next.y, seg.x - next.x);
+      const width = WIDTH_PROFILE[i] * s * 0.58;
+      for (const side of [-0.52, 0, 0.52]) {
+        const sx = seg.x + Math.cos(ang + Math.PI / 2) * width * side;
+        const sy = seg.y + Math.sin(ang + Math.PI / 2) * width * side;
+        ctx.beginPath();
+        ctx.arc(sx, sy, Math.max(0.7, s * 0.15), ang - 0.8, ang + 0.8);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // Wet specular ridge, broken into a soft highlight rather than a flat stripe.
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+    ctx.lineWidth = s * 0.18;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(this.segments[1].x, this.segments[1].y);
+    for (let i = 2; i <= 6; i++) ctx.lineTo(this.segments[i].x, this.segments[i].y);
+    ctx.stroke();
+    ctx.restore();
+
     // Subtle undulating dorsal fin ribbon along segments 2..7
     ctx.beginPath();
     ctx.moveTo(this.segments[2].x, this.segments[2].y);
@@ -362,10 +404,51 @@ export class KoiFish {
 
     ctx.restore();
 
-    // 5. Delicate eyes positioned naturally on sides of head
+    // 5. Gill plates, mouth, and delicate barbels give the head real koi anatomy.
     const headBase = this.segments[1];
     const snout = this.segments[0];
     const faceAngle = Math.atan2(snout.y - headBase.y, snout.x - headBase.x);
+    const faceNx = -Math.sin(faceAngle);
+    const faceNy = Math.cos(faceAngle);
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(80, 93, 100, 0.32)';
+    ctx.lineWidth = Math.max(0.7, s * 0.075);
+    ctx.lineCap = 'round';
+    for (const side of [-1, 1]) {
+      const gx = headBase.x + faceNx * side * s * 0.42;
+      const gy = headBase.y + faceNy * side * s * 0.42;
+      ctx.beginPath();
+      ctx.arc(gx, gy, s * 0.34, faceAngle + side * 1.8, faceAngle + side * 2.85, side < 0);
+      ctx.stroke();
+    }
+
+    const mouthX = snout.x + Math.cos(faceAngle) * s * 0.34;
+    const mouthY = snout.y + Math.sin(faceAngle) * s * 0.34;
+    ctx.beginPath();
+    ctx.ellipse(mouthX, mouthY, s * 0.19, s * 0.1, faceAngle, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(95, 58, 48, 0.58)';
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(235, 224, 207, 0.72)';
+    ctx.lineWidth = Math.max(0.5, s * 0.045);
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(
+        mouthX + faceNx * side * s * 0.13,
+        mouthY + faceNy * side * s * 0.13
+      );
+      ctx.quadraticCurveTo(
+        mouthX + Math.cos(faceAngle) * s * 0.38 + faceNx * side * s * 0.22,
+        mouthY + Math.sin(faceAngle) * s * 0.38 + faceNy * side * s * 0.22,
+        mouthX + Math.cos(faceAngle) * s * 0.5 + faceNx * side * s * 0.3,
+        mouthY + Math.sin(faceAngle) * s * 0.5 + faceNy * side * s * 0.3
+      );
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 6. Eyes positioned naturally on the sides, with tiny reflected highlights.
     for (const side of [-1, 1]) {
       const ex =
         headBase.x +
@@ -378,6 +461,10 @@ export class KoiFish {
       ctx.beginPath();
       ctx.arc(ex, ey, Math.max(1.0, s * 0.11), 0, Math.PI * 2);
       ctx.fillStyle = '#18212b';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(ex - s * 0.035, ey - s * 0.035, Math.max(0.35, s * 0.035), 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
       ctx.fill();
     }
 
