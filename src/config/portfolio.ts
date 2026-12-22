@@ -54,10 +54,9 @@ export interface PortfolioConfig {
  */
 export const portfolioConfig: PortfolioConfig = {
   greeting: "hello, it's",
-  name: 'Your Name',
-  tagline: 'exploring creative technology, hardware & building on the internet',
-  handle: '@yourhandle',
-  pageTitle: 'Your Name — Interactive Pond Portfolio',
+  name: 'Muskan',
+  tagline: 'passionate about building secure and intelligent systems',
+  pageTitle: 'Muskan\'s Portfolio!',
 
   about: {
     headline: 'A quiet corner of the internet for playful software & tactile craft.',
