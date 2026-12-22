@@ -1,4 +1,4 @@
-import { Moon, Sun } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Moon, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { PondCanvas } from './components/PondCanvas';
 import { TextPortfolio } from './components/TextPortfolio';
@@ -136,38 +136,26 @@ export function App() {
       {/* Readable Text Portfolio View */}
       {textMode && <TextPortfolio isNight={isNight} />}
 
-      {/* Bottom-center "text" toggle switch matching reference screenshot */}
+      {/* Bottom-center call to action for the full portfolio view. */}
       <div
         data-pond-ui="true"
         className="fixed bottom-5 left-1/2 z-40 -translate-x-1/2 sm:bottom-6"
       >
         <button
           type="button"
-          role="switch"
-          aria-checked={textMode}
           onClick={() => setTextMode((prev) => !prev)}
-          className="group flex items-center gap-2.5 rounded-full px-3 py-1.5 transition-transform active:scale-95"
+          aria-label={textMode ? 'Return to interactive pond' : 'View full portfolio'}
+          className={`group flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-sm font-semibold tracking-wide shadow-lg backdrop-blur-md transition-all hover:-translate-y-0.5 hover:scale-[1.02] active:translate-y-0 active:scale-95 ${
+            isNight
+              ? 'border-white/25 bg-[#102c4d]/65 text-white hover:bg-[#173b63]/80'
+              : 'border-white/60 bg-white/25 text-white hover:bg-white/40'
+          }`}
         >
-          <span className="text-xs font-semibold tracking-wide text-white pond-hero-subtitle">
-            text
+          {textMode && <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />}
+          <span className="pond-hero-subtitle">
+            {textMode ? 'Back to pond' : 'View portfolio'}
           </span>
-          <span
-            className={`relative inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors duration-300 ${
-              textMode
-                ? isNight
-                  ? 'bg-[#7dc4e8]'
-                  : 'bg-[#1f6a8a]'
-                : isNight
-                  ? 'bg-white/30'
-                  : 'bg-[#549bc2]/85'
-            } shadow-inner`}
-          >
-            <span
-              className={`h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-300 ${
-                textMode ? 'translate-x-4' : 'translate-x-0'
-              }`}
-            />
-          </span>
+          {!textMode && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
         </button>
       </div>
     </main>
