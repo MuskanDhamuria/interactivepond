@@ -18,7 +18,7 @@ export function App() {
   const [path, setPath] = useState(() => window.location.pathname);
 
   useEffect(() => {
-    document.title = path === '/portfolio' ? 'Mira -- 3D Artist' : portfolioConfig.pageTitle;
+    document.title = path === '/portfolio' ? 'Muskan Dhamuria — Portfolio' : portfolioConfig.pageTitle;
     const handlePopState = () => setPath(window.location.pathname);
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
