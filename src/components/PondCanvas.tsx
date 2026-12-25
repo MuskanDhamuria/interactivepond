@@ -68,7 +68,7 @@ export function PondCanvas({
     ];
 
     let duckSprite: ProcessedDuckSprite | null = null;
-    void loadProcessedDuckSprite('/assets/duck-sprite.jpg')
+    void loadProcessedDuckSprite()
       .then((loaded) => {
         duckSprite = loaded;
       })
@@ -93,8 +93,8 @@ export function PondCanvas({
         appliedNightBackdrop = true;
       }
     };
-    dayBgImg.src = '/assets/pond-backdrop-v14.png';
-    nightBgImg.src = '/assets/pond-backdrop-night-v2.png';
+    dayBgImg.src = `${import.meta.env.BASE_URL}assets/pond-backdrop-v14.png`;
+    nightBgImg.src = `${import.meta.env.BASE_URL}assets/pond-backdrop-night-v2.png`;
 
     const pellets: FoodPellet[] = [];
     const sparkles: SparkleParticle[] = [];

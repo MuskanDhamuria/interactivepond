@@ -9,7 +9,7 @@ export interface ProcessedDuckSprite {
  * background with smooth anti-spill feathering, and crops tightly around the duck.
  */
 export function loadProcessedDuckSprite(
-  url = '/assets/duck-sprite.jpg'
+  url = `${import.meta.env.BASE_URL}assets/duck-sprite.jpg`
 ): Promise<ProcessedDuckSprite> {
   return new Promise((resolve, reject) => {
     const img = new Image();
